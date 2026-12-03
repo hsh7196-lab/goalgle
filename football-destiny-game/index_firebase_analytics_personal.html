@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>80억 분의 1: 축구 황제 전생기 | 1 in 8 Billion Football Reincarnation</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 축포 효과 캔버스 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- 최상단 헤더 바 -->
+    <header class="header-bar">
+      <div class="brand-logo">
+        <div class="brand-icon">
+          <i class="fa-solid fa-futbol"></i>
+        </div>
+        <div>
+          <div class="brand-title">80억 분의 1: 축구 황제 전생기</div>
+          <div style="font-size: 0.72rem; color: #8e9db3;">1 in 8,000,000,000 · 역대 발롱도르 46인 + 특별 전설 풀 로스터</div>
+        </div>
+        <span class="brand-badge">AI 인생게임</span>
+      </div>
+      <div class="nav-actions">
+        <button id="btn-sound-toggle" class="btn-icon" title="효과음 켜기/끄기">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================
+         VIEW 1: 캐릭터 선택 및 80억 분의 1 탄생 인트로
+         ======================================================== -->
+    <main id="intro-view">
+      <section class="intro-hero">
+        <div class="hero-subtitle">BORN UNDER THE SAME CONSTELLATION</div>
+        <h1 class="hero-title">전설들의 요람에서 0살로 환생하라</h1>
+        <p class="hero-desc">
+          1956년 스탠리 매튜스부터 2024년 로드리까지 <strong>역대 발롱도르 수상자 46인</strong>과 특별 레전드(손흥민·음바페·네이마르)의 출생 환경에서 0세로 태어납니다.<br>
+          시간이 흐르며 마주하는 운명의 선택과 몸값 변동에 따른 구단 이적을 통해 원조와는 전혀 다른 새로운 역사를 써보세요!
+        </p>
+
+        <div class="stat-pill-banner">
+          <i class="fa-solid fa-earth-americas"></i>
+          <span>전 세계 인구 8,045,311,400명 중 단 1개의 운명 (총 49명 전설 선택 가능)</span>
+        </div>
+      </section>
+
+      <!-- 시작 액션 패널 (상단 고정 편의성) -->
+      <section class="start-controls-panel" style="margin-bottom: 28px;">
+        <div class="selected-preview-row" id="selected-preview-row">
+          <span class="preview-label">선택된 운명:</span>
+          <strong id="selected-legend-label" style="color:var(--gold-accent);">리오넬 메시 (1987 · 발롱도르 8회)</strong>
+        </div>
+        <div class="name-input-wrapper">
+          <input type="text" id="player-name-input" class="name-input" value="리오넬 메시" placeholder="선수 이름을 입력하세요 (커스텀 가능)" data-auto="true">
+          <button id="btn-random-destiny" class="btn-random-destiny" title="80억 분의 1 무작위 추첨">
+            <i class="fa-solid fa-shuffle"></i> 랜덤 환생
+          </button>
+        </div>
+        <button id="btn-start-game" class="btn-primary-play">
+          <i class="fa-solid fa-baby"></i> 0세 갓난아기로 환생 시작하기
+        </button>
+      </section>
+
+      <!-- 로스터 필터 & 검색 바 -->
+      <section class="roster-filter-bar">
+        <div class="era-tabs" id="era-tabs">
+          <button class="era-tab active" data-era="all">전체 (49)</button>
+          <button class="era-tab" data-era="modern">2010~2020s</button>
+          <button class="era-tab" data-era="1990s_2000s">1990~2000s</button>
+          <button class="era-tab" data-era="1970s_1980s">1970~1980s</button>
+          <button class="era-tab" data-era="classic_1956">1956~1960s</button>
+          <button class="era-tab" data-era="special">특별 전설 (손·음·네)</button>
+        </div>
+        <div class="search-box-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="legend-search-input" placeholder="선수명, 국가, 구단 검색...">
+        </div>
+      </section>
+
+      <!-- 동적 생성 전설 선택 그리드 -->
+      <section id="legend-grid" class="legend-grid"></section>
+    </main>
+
+    <!-- ========================================================
+         VIEW 2: 인게임 플레이 뷰 (0세 시작부터 은퇴까지)
+         ======================================================== -->
+    <main id="game-view" class="game-play-view" style="display: none;">
+      <!-- 좌측 사이드바: 출생 등록증, 몸값, 스탯 바 -->
+      <aside class="player-sidebar">
+        <!-- 80억분의 1 홀로그램 출생 등록증 -->
+        <div class="birth-passport-card">
+          <div class="passport-header">
+            <span class="passport-seal"><i class="fa-solid fa-certificate"></i> BIRTH IDENTITY</span>
+            <span class="passport-rarity">1 in 8,000,000,000</span>
+          </div>
+          <div class="passport-body">
+            <div class="passport-row">
+              <span class="passport-label">선수명</span>
+              <span id="passport-name" class="passport-val">-</span>
+            </div>
+            <div class="passport-row">
+              <span class="passport-label">생년월일</span>
+              <span id="passport-birthdate" class="passport-val">-</span>
+            </div>
+            <div class="passport-row">
+              <span class="passport-label">출생지</span>
+              <span id="passport-birthplace" class="passport-val">-</span>
+            </div>
+            <div class="passport-row">
+              <span class="passport-label">경제 계급</span>
+              <span id="passport-class" class="passport-val">-</span>
+            </div>
+            <div class="passport-row">
+              <span class="passport-label">부모 환경</span>
+              <span id="passport-parents" class="passport-val">-</span>
+            </div>
+            <div class="passport-env-box">
+              <div style="font-weight:700; color:#cbd5e1; margin-bottom:4px;">유년기 거주 환경:</div>
+              <div id="passport-env-desc">-</div>
+            </div>
+            <div class="passport-row" style="margin-top: 6px;">
+              <span class="passport-label">고유 특성</span>
+              <span id="passport-trait" class="passport-val" style="color:var(--gold-accent);">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 몸값 (Market Value) & 커리어 요약 카드 -->
+        <div class="market-value-card">
+          <div class="mv-header">
+            <span><i class="fa-solid fa-sack-dollar"></i> 현재 시장 가치 (몸값)</span>
+            <span id="mv-trend-badge" class="mv-trend neutral">-</span>
+          </div>
+          <div class="mv-amount-row">
+            <span id="mv-amount" class="mv-amount">유망주 (미산정)</span>
+            <span id="mv-peak" class="mv-peak">최고: €0.0M</span>
+          </div>
+          <div class="mv-career-mini">
+            <div><span class="mini-k">출전</span><strong id="mini-matches">0</strong></div>
+            <div><span class="mini-k">골</span><strong id="mini-goals">0</strong></div>
+            <div><span class="mini-k">도움</span><strong id="mini-assists">0</strong></div>
+            <div><span class="mini-k">발롱</span><strong id="mini-ballon" style="color:var(--gold-accent);">0</strong></div>
+          </div>
+          <div id="club-history-list" class="club-history-list"></div>
+        </div>
+
+        <!-- 실시간 능력치 패널 -->
+        <div class="stats-panel-card">
+          <div class="panel-title">
+            <span><i class="fa-solid fa-chart-simple"></i> 신체 및 축구 능력치</span>
+            <span style="font-size:0.75rem; color:var(--text-muted);">Max: 99</span>
+          </div>
+          <div class="stat-bars-group">
+            <div class="stat-row">
+              <div class="stat-info-row">
+                <span class="stat-name"><i class="fa-solid fa-dumbbell"></i> 피지컬 / 체력</span>
+                <span id="stat-physical-val" class="stat-num">0</span>
+              </div>
+              <div class="progress-track">
+                <div id="stat-physical-fill" class="progress-fill fill-physical" style="width: 20%;"></div>
+              </div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-info-row">
+                <span class="stat-name"><i class="fa-solid fa-eye"></i> 시야 / 축구지능</span>
+                <span id="stat-vision-val" class="stat-num">0</span>
+              </div>
+              <div class="progress-track">
+                <div id="stat-vision-fill" class="progress-fill fill-vision" style="width: 20%;"></div>
+              </div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-info-row">
+                <span class="stat-name"><i class="fa-solid fa-wand-magic-sparkles"></i> 테크닉 / 볼컨트롤</span>
+                <span id="stat-technique-val" class="stat-num">0</span>
+              </div>
+              <div class="progress-track">
+                <div id="stat-technique-fill" class="progress-fill fill-technique" style="width: 20%;"></div>
+              </div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-info-row">
+                <span class="stat-name"><i class="fa-solid fa-fire"></i> 멘탈 / 승부욕</span>
+                <span id="stat-mentality-val" class="stat-num">0</span>
+              </div>
+              <div class="progress-track">
+                <div id="stat-mentality-fill" class="progress-fill fill-mentality" style="width: 20%;"></div>
+              </div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-info-row">
+                <span class="stat-name"><i class="fa-solid fa-heart-pulse"></i> 내구성 / 건강</span>
+                <span id="stat-durability-val" class="stat-num">0</span>
+              </div>
+              <div class="progress-track">
+                <div id="stat-durability-fill" class="progress-fill fill-durability" style="width: 20%;"></div>
+              </div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-info-row">
+                <span class="stat-name"><i class="fa-solid fa-star"></i> 세계적 명성</span>
+                <span id="stat-reputation-val" class="stat-num">0</span>
+              </div>
+              <div class="progress-track">
+                <div id="stat-reputation-fill" class="progress-fill fill-reputation" style="width: 5%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 트로피 진열대 -->
+          <div style="margin-top: 20px;">
+            <div style="font-size:0.85rem; font-weight:700; color:#94a3b8; margin-bottom:8px;">
+              <i class="fa-solid fa-trophy"></i> 획득 트로피 캐비닛
+            </div>
+            <div id="trophy-cabinet" class="trophy-cabinet">
+              <span style="font-size: 0.75rem; color: #64748b;">아직 획득한 트로피가 없습니다.</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 우측 메인 피드: 실시간 그래픽 씬 + 시간 컨트롤 + 사건/선택지 + 로그 -->
+      <section class="main-feed-area">
+        <!-- 시간 조절 및 16배속 컨트롤 패널 -->
+        <div class="time-control-panel">
+          <div class="date-status-group">
+            <div class="date-badge">
+              <i class="fa-solid fa-calendar-days" style="color:var(--gold-accent);"></i>
+              <span id="date-display">1987.06.24</span>
+              <span id="age-detail-display" style="font-size:0.85rem; color:#94a3b8; font-weight:600;">(0세 0개월)</span>
+            </div>
+            <div id="time-status-notice" class="time-pause-notice">
+              <i class="fa-solid fa-pause"></i> 선택 대기 (시간 정지)
+            </div>
+          </div>
+
+          <div class="speed-buttons-group">
+            <button class="btn-speed active" data-speed="0" id="btn-speed-pause" title="시간 일시정지">
+              <i class="fa-solid fa-pause"></i> 정지
+            </button>
+            <button class="btn-speed" data-speed="1" title="1배속">1x</button>
+            <button class="btn-speed" data-speed="2" title="2배속">2x</button>
+            <button class="btn-speed" data-speed="4" title="4배속">4x</button>
+            <button class="btn-speed" data-speed="8" title="8배속">8x</button>
+            <button class="btn-speed max-speed" data-speed="16" title="최대 16배속 쾌속 진행">
+              <i class="fa-solid fa-bolt"></i> 16x
+            </button>
+          </div>
+        </div>
+
+        <!-- 실시간 그래픽 애니메이션 스테이지 -->
+        <div id="scene-stage" class="scene-stage"></div>
+
+        <!-- 상단 나이/연도 상태 배너 -->
+        <div class="feed-status-banner">
+          <div class="age-display">
+            <span id="age-display" class="age-highlight">0세</span>
+            <span id="year-display" class="year-sub">1987년</span>
+          </div>
+          <div id="current-club-display" class="club-badge">
+            <i class="fa-solid fa-shield-halved"></i> 로사리오 빈민가
+          </div>
+        </div>
+
+        <!-- 직전 선택 결과 배너 (선택 직후 시간이 흐르는 동안 결과 표시) -->
+        <div id="decision-result-box" class="decision-result-box" style="display: none; margin-top: 0;">
+          <div class="result-header"></div>
+          <div class="result-body"></div>
+          <div class="stat-pills-row"></div>
+        </div>
+
+        <!-- 활성 이벤트 카드 (선택지 출현 시에만 표시 & 시간 정지) -->
+        <article id="active-event-card" class="event-active-card">
+          <div class="event-tag-row">
+            <span id="event-type-badge" class="event-type-badge badge-normal">성장 기록</span>
+          </div>
+          <h2 id="event-title" class="event-title">-</h2>
+          <div id="event-context" class="event-context">-</div>
+
+          <!-- 실제 역사적 배경 콜아웃 -->
+          <div id="event-history-fact" class="historical-fact-callout" style="display: none;"></div>
+
+          <!-- 선택지 버튼 그룹 -->
+          <div id="choices-container" class="choices-container"></div>
+        </article>
+
+        <!-- 지나온 역사 타임라인 로그 -->
+        <section class="timeline-section">
+          <div class="timeline-title">
+            <span><i class="fa-solid fa-clock-rotate-left"></i> 인생의 발자취 (타임라인)</span>
+            <span style="font-size: 0.75rem; color: #64748b; font-weight: normal;">※ 중요한 선택 및 이적은 강조 테두리로 표시됩니다</span>
+          </div>
+          <div id="timeline-feed" class="timeline-feed">
+            <span style="font-size: 0.85rem; color: #64748b;">아직 기록된 역사가 없습니다.</span>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- ========================================================
+         VIEW 3: 명예의 전당 & 역사 초월 최종 결산 모달
+         ======================================================== -->
+    <main id="hof-view" style="display: none;">
+      <section class="hall-of-fame-modal">
+        <div class="hof-badge-crown">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <div id="hof-rank" class="hof-rank-tag">EX</div>
+        <h2 id="hof-title" class="hof-title">축구의 신을 초월한 불멸의 신화</h2>
+        <p id="hof-desc" class="hof-desc">-</p>
+
+        <div id="hof-career-journey" class="hof-career-journey"></div>
+
+        <!-- 실제 전설 vs 플레이어 1:1 비교 테이블 -->
+        <div class="comparison-container">
+          <div id="comparison-table"></div>
+        </div>
+
+        <div class="hof-actions-row">
+          <button id="btn-restart" class="btn-restart">
+            <i class="fa-solid fa-rotate-left"></i> 다른 전설로 다시 환생하기
+          </button>
+          <button id="btn-share" class="btn-share">
+            <i class="fa-solid fa-share-nodes"></i> 커리어 최종 기록 복사하기
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 스크립트 로드 순서: 데이터 -> 발롱도르 로스터/구단DB -> 사운드 -> 씬 애니메이터 -> 엔진 -> 앱 -->
+  <script src="js/legends-data.js"></script>
+  <script src="js/ballondor-roster.js"></script>
+  <script src="js/sound-engine.js"></script>
+  <script src="js/scene-animator.js"></script>
+  <script src="js/game-engine.js"></script>
+  <script src="js/app.js"></script>
+  <!-- Firebase Analytics: 시작 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAnalytics,
+      isSupported
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6YhJ7pOvb3g6z6G6Xd8aQLcKa8hmbnXk",
+      authDomain: "goalgle-c6869.firebaseapp.com",
+      projectId: "goalgle-c6869",
+      storageBucket: "goalgle-c6869.firebasestorage.app",
+      messagingSenderId: "312680370291",
+      appId: "1:312680370291:web:46efef79d19c8bf5695a06",
+      measurementId: "G-DB26G1Y3X2"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+
+      // Analytics를 지원하는 브라우저/환경에서만 초기화합니다.
+      if (await isSupported()) {
+        getAnalytics(app);
+        console.info("Firebase Analytics가 정상적으로 초기화되었습니다.");
+      } else {
+        console.info("현재 환경에서는 Firebase Analytics를 지원하지 않습니다.");
+      }
+    } catch (error) {
+      // Analytics 초기화에 실패해도 게임 자체는 계속 실행됩니다.
+      console.warn("Firebase Analytics 초기화에 실패했습니다.", error);
+    }
+  </script>
+  <!-- Firebase Analytics: 끝 -->
+
+</body>
+</html>
